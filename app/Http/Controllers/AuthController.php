@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -10,7 +9,7 @@ class AuthController extends Controller
 {
     public function form()
     {
-        return view('auth.masuk', ['akun' => User::orderByRaw("field(peran, 'pemilik', 'kasir', 'gudang')")->get()]);
+        return view('auth.masuk');
     }
 
     public function masuk(Request $request)

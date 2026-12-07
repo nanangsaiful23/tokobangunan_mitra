@@ -27,7 +27,7 @@
         <form class="form" method="post" action="{{ url('/masuk') }}" id="form-masuk">
             @csrf
             <h1 style="margin-bottom:4px">Masuk</h1>
-            <p class="redup" style="margin-bottom:18px">Gunakan akun demo di bawah, atau isi manual.</p>
+            <p class="redup" style="margin-bottom:18px">Masukkan email dan kata sandi untuk melanjutkan.</p>
             @include('partials.flash')
             <div class="isian">
                 <label for="email">Email</label>
@@ -38,27 +38,8 @@
                 <input type="password" name="password" id="password" required>
             </div>
             <button class="btn utama penuh besar" type="submit">Masuk</button>
-
-            <div class="akun-demo">
-                <small class="redup">Akun demo (kata sandi: <b>demo123</b>) — klik untuk langsung masuk:</small>
-                @foreach ($akun as $a)
-                    <button type="button" data-email="{{ $a->email }}">
-                        <b>{{ $a->peran_label }} — {{ $a->name }}</b>
-                        <small class="redup">{{ $a->email }}</small>
-                    </button>
-                @endforeach
-            </div>
         </form>
     </div>
 </div>
-<script>
-    document.querySelectorAll('.akun-demo button').forEach(function (b) {
-        b.addEventListener('click', function () {
-            document.getElementById('email').value = b.dataset.email;
-            document.getElementById('password').value = 'demo123';
-            document.getElementById('form-masuk').submit();
-        });
-    });
-</script>
 </body>
 </html>

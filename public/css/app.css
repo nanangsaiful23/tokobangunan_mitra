@@ -257,12 +257,6 @@ textarea { min-height: 70px; resize: vertical; }
 .halaman-masuk .kiri ul { padding-left: 18px; color: #c9c6bf; line-height: 1.9; }
 .halaman-masuk .kanan { display: grid; place-items: center; padding: 32px; }
 .halaman-masuk .form { width: 100%; max-width: 380px; }
-.akun-demo { display: grid; gap: 8px; margin-top: 18px; }
-.akun-demo button {
-    text-align: left; padding: 10px 12px; border: 1px solid var(--garis); background: #fff; border-radius: 8px; cursor: pointer; font: inherit;
-}
-.akun-demo button:hover { border-color: var(--aksen); background: var(--aksen-muda); }
-.akun-demo button b { display: block; }
 
 /* ---------- responsif ---------- */
 @media (max-width: 1100px) {

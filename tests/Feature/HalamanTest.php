@@ -22,7 +22,12 @@ class HalamanTest extends TestCase
     public function test_tamu_diarahkan_ke_halaman_masuk(): void
     {
         $this->get('/')->assertRedirect('/masuk');
-        $this->get('/masuk')->assertOk()->assertSee('Akun demo');
+        $this->get('/masuk')
+            ->assertOk()
+            ->assertSee('Masukkan email dan kata sandi')
+            ->assertDontSee('Akun demo')
+            ->assertDontSee('pemilik@demo.test')
+            ->assertDontSee('demo123');
     }
 
     public function test_semua_halaman_pemilik_terbuka(): void
