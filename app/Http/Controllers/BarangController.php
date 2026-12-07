@@ -171,6 +171,7 @@ class BarangController extends Controller
         $data['stok_minimum'] = angka($data['stok_minimum'] ?? 0);
         $data['harga_pokok'] = angka($data['harga_pokok'] ?? 0);
         $data['aktif'] = $request->boolean('aktif', true);
+        $data['cek_harian'] = $request->boolean('cek_harian');
 
         return $data;
     }

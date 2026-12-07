@@ -16,6 +16,7 @@ class Barang extends Model
         'stok_minimum' => 'float',
         'harga_pokok' => 'float',
         'aktif' => 'boolean',
+        'cek_harian' => 'boolean',
     ];
 
     public function kategori()

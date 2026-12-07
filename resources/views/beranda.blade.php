@@ -181,6 +181,33 @@
         </div>
     </div>
 
+    <div class="kartu" id="cek-tutup">
+        <div class="kepala">
+            <h2>Cek stok tutup toko</h2>
+            <div class="aksi" style="display:flex;gap:6px;align-items:center">
+                <small class="redup">{{ $cekTutupOtomatis ? 'otomatis: 10 barang paling sering terjual 30 hari' : 'barang bertanda fast moving' }}</small>
+                <a class="btn kecil" href="https://wa.me/?text={{ rawurlencode($teksCekTutup) }}" target="_blank" rel="noopener">Buka WhatsApp</a>
+                <button type="button" class="btn kecil utama" id="btn-salin-cek" @disabled($cekTutup->isEmpty())>Salin teks WA</button>
+            </div>
+        </div>
+        <div class="badan rapat">
+            @if ($cekTutup->isEmpty())
+                <p class="kosong" style="padding:12px 16px">Belum ada barang. Centang "Fast moving" di halaman ubah barang.</p>
+            @else
+                <ul class="daftar-ringkas" style="columns:2 280px;column-gap:24px">
+                    @foreach ($cekTutup as $b)
+                        <li style="break-inside:avoid">
+                            <a href="{{ route('barang.show', $b) }}" class="tebal">{{ $b->nama }}</a>
+                            <div class="kanan"><span class="stk {{ $b->menipis ? 'habis' : '' }}">{{ $b->uraiStok() }}</span></div>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+            <textarea id="teks-cek-tutup" hidden readonly>{{ $teksCekTutup }}</textarea>
+            <p class="bantu" style="padding:0 16px 12px">Tempel ke grup WA, isi kolom "Real" dari hitungan fisik. Bila ada selisih, koreksi lewat stok opname di halaman barang. Atur daftarnya dengan mencentang "Fast moving" di halaman ubah barang.</p>
+        </div>
+    </div>
+
     <div class="kartu">
         <div class="kepala"><h2>Transaksi terbaru</h2><a class="aksi" href="{{ route('penjualan.index') }}">Semua penjualan →</a></div>
         <div class="badan rapat tabel-bungkus">
@@ -202,3 +229,28 @@
         </div>
     </div>
 @endsection
+
+@push('skrip')
+<script>
+    document.getElementById('btn-salin-cek')?.addEventListener('click', async function () {
+        const btn = this;
+        const teks = document.getElementById('teks-cek-tutup').value;
+        try {
+            await navigator.clipboard.writeText(teks);
+        } catch (e) {
+            // cadangan bila halaman dibuka lewat http biasa (bukan https/localhost)
+            const area = document.createElement('textarea');
+            area.value = teks;
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand('copy');
+            area.remove();
+        }
+        const awal = btn.textContent;
+        btn.textContent = 'Tersalin ✓';
+        setTimeout(() => btn.textContent = awal, 2000);
+    });
+</script>
+@endpush

@@ -5,11 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Barang;
 use App\Models\Giro;
 use App\Models\Pembayaran;
+use App\Models\Pengaturan;
 use App\Models\Pengiriman;
 use App\Models\Penjualan;
 use App\Models\PenjualanItem;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Collection;
 
 class BerandaController extends Controller
 {
@@ -36,6 +36,7 @@ class BerandaController extends Controller
 
         $piutang = Penjualan::belumLunas()->selectRaw('sum(total - dibayar) as s, count(*) as n')->first();
         $terlambat = Penjualan::belumLunas()->where('jatuh_tempo', '<', today())->selectRaw('sum(total - dibayar) as s, count(*) as n')->first();
+        $cekTutup = $this->barangCekTutup();
 
         return view('beranda', [
             'judul' => 'Beranda',
@@ -66,7 +67,60 @@ class BerandaController extends Controller
                 ->groupBy('barang.id', 'barang.nama', 'barang.satuan_dasar')
                 ->selectRaw('barang.id, barang.nama, barang.satuan_dasar, sum(penjualan_item.subtotal) as omzet, sum(penjualan_item.qty * penjualan_item.isi) as qty')
                 ->orderByDesc('omzet')->limit(6)->get(),
+            'cekTutup' => $cekTutup,
+            'cekTutupOtomatis' => ! Barang::where('aktif', true)->where('cek_harian', true)->exists(),
+            'teksCekTutup' => $this->teksCekTutup($cekTutup, auth()->user()->name),
             'terbaru' => Penjualan::aktif()->with('pelanggan')->latest('tanggal')->limit(8)->get(),
         ]);
+    }
+
+    /**
+     * Barang fast moving untuk dicek stok fisiknya saat tutup toko: yang ditandai "cek harian",
+     * atau bila belum ada yang ditandai, 10 barang yang paling sering terjual 30 hari terakhir.
+     *
+     * @return Collection<int, Barang>
+     */
+    private function barangCekTutup(): Collection
+    {
+        $ditandai = Barang::with('satuan')->where('aktif', true)->where('cek_harian', true)->orderBy('nama')->get();
+        if ($ditandai->isNotEmpty()) {
+            return $ditandai;
+        }
+
+        $seringTerjual = PenjualanItem::query()
+            ->join('penjualan', 'penjualan.id', '=', 'penjualan_item.penjualan_id')
+            ->where('penjualan.jenis', 'penjualan')->whereNull('penjualan.batal_at')
+            ->where('penjualan.tanggal', '>=', today()->subDays(29))
+            ->groupBy('penjualan_item.barang_id')
+            ->orderByRaw('count(*) desc')->limit(10)
+            ->pluck('penjualan_item.barang_id');
+
+        return Barang::with('satuan')->where('aktif', true)->whereIn('id', $seringTerjual)->orderBy('nama')->get();
+    }
+
+    /**
+     * Teks siap tempel ke WhatsApp: stok sistem tiap barang + kolom kosong untuk hasil hitung fisik.
+     *
+     * @param  Collection<int, Barang>  $barang
+     */
+    private function teksCekTutup(Collection $barang, string $kasir): string
+    {
+        $baris = [
+            '*CEK STOK TUTUP TOKO*',
+            Pengaturan::aktif()->nama_toko,
+            tanggal_id(now(), true, true),
+            'Kasir: '.$kasir,
+            '',
+        ];
+        foreach ($barang->values() as $i => $b) {
+            $baris[] = ($i + 1).'. *'.$b->nama.'*';
+            $baris[] = '   Sistem: '.$b->uraiStok();
+            $baris[] = '   Real: ....... '.$b->satuan_dasar;
+        }
+        $baris[] = '';
+        $baris[] = 'Catatan selisih:';
+        $baris[] = '-';
+
+        return implode("\n", $baris);
     }
 }

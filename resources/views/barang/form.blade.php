@@ -31,6 +31,7 @@
                     </div>
                     <div class="isian"><label>Keterangan</label><input type="text" name="keterangan" value="{{ old('keterangan', $b->keterangan) }}" placeholder="mis. 1 dus = 6 keping = 0,96 m²"></div>
                     <label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" name="aktif" value="1" @checked(old('aktif', $b->aktif))> Barang aktif dijual</label>
+                    <label style="display:flex;gap:6px;align-items:center;font-weight:500;margin-top:6px"><input type="checkbox" name="cek_harian" value="1" @checked(old('cek_harian', $b->cek_harian))> Fast moving — masuk daftar cek stok tutup toko</label>
                 </div>
             </div>
             <div class="kartu">
